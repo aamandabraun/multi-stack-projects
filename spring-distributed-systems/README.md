@@ -1,4 +1,4 @@
-# 🐇 Spring: Sistemas Distribuídos e Mensageria
+# Spring: Sistemas Distribuídos e Mensageria
 
 > Sistema de pedidos com Spring Boot, REST e RabbitMQ, com processamento assíncrono orientado a eventos. Desenvolvido na disciplina de Sistemas Distribuídos da graduação de ADS.
 
