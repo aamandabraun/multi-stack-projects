@@ -18,3 +18,8 @@ Implementamos os códigos da aula 14/10
 1 - O finally roda sempre, dando certo ou errado, então é ali que eu destravo o botão com o setCarregando(false) sem ter que repetir o código no try e no catch.
 2 - Porque dentro de um <form> todo botão sem tipo vira submit, e aí ele enviava o formulário e recarregava a página em vez de só trocar entre login e registro.
 3 - Seria uma falha grave, porque o getUsuario() só lê o token sem conferir a assinatura, então qualquer um poderia editar o token no navegador e se passar por outra pessoa, e quem tem que validar de verdade é o servidor com o jwt.verify.
+
+04/11
+1 - Na nuvem o disco do servidor é efêmero, ou seja, ele é apagado e recriado a cada deploy ou reinício, então o tarefas.db sumia junto com todos os usuários e tarefas. Por isso trocamos o better-sqlite3 pelo @libsql/client, que guarda os dados no Turso, um banco separado que fica na nuvem e não depende do disco do servidor.
+2 - O better-sqlite3 era síncrono e travava o Node esperando o disco. Com o @libsql/client tudo virou assíncrono, então as rotas passaram a ser async e toda consulta usa await db.execute({ sql, args }). Também tivemos que colocar o app.listen dentro do iniciarServidor() para o servidor só aceitar requisições depois que o banco estiver pronto.
+3 - O db.batch() é importante porque no @libsql/client, se eu colocar dois comandos num único execute(), o segundo é ignorado sem dar erro e a tabela tarefas nunca era criada. O batch executa os dois comandos de forma atômica: se um falhar, nenhum fica pela metade.
