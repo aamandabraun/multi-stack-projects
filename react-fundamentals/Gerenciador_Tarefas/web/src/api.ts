@@ -120,6 +120,11 @@ const tratarResposta = async <T,>(res: Response): Promise<T> => {
     throw new Error(mensagem);
   }
 
+  // 204 No Content (ou corpo vazio): não há dados para devolver.
+  if (res.status === 204 || texto === "") {
+    return undefined as T;
+  }
+
   return dados as T;
 };
 

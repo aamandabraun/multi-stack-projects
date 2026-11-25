@@ -193,11 +193,17 @@ async function inicializarBanco(): Promise<void> {
         // O batch é atômico: executa múltiplos statements e reverte tudo se um falhar
         await db.batch([SQL_USUARIOS, SQL_TAREFAS], "write");
 
-        // Garante que a coluna atualizado_em existe (bancos criados pela Aula 08 não têm)
+        // Garante que a coluna atualizado_em existe (bancos criados pela Aula 08 não têm).
+        // O SQLite não aceita DEFAULT CURRENT_TIMESTAMP em ALTER TABLE ADD COLUMN
+        // ("non-constant default"), então criamos sem DEFAULT e preenchemos depois.
         try {
             await db.execute({
-                sql: "ALTER TABLE tarefas ADD COLUMN atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP",
+                sql: "ALTER TABLE tarefas ADD COLUMN atualizado_em DATETIME",
             });
+            await db.execute({
+                sql: "UPDATE tarefas SET atualizado_em = CURRENT_TIMESTAMP WHERE atualizado_em IS NULL",
+            });
+            console.log("  Coluna atualizado_em adicionada e preenchida.");
         } catch (alterErro: any) {
             if (String(alterErro?.message).includes("duplicate column")) {
                 console.log("  Coluna atualizado_em já existe.");
@@ -324,6 +330,25 @@ app.get("/api/health", async (_req: Request, res: Response) => {
 
 app.get("/api/version", (_req: Request, res: Response) => {
     res.json({ appName: "Gerenciador de Tarefas Multi-Usuário", version: "1.0.0" });
+});
+
+// Diagnóstico: lista as tabelas do banco e quantas linhas cada uma tem
+app.get("/api/db-check", async (_req: Request, res: Response) => {
+    try {
+        await db.execute("SELECT 1");
+        const { rows: tabelas } = await db.execute({
+            sql: "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+        });
+        const contagem: Record<string, number> = {};
+        for (const t of tabelas) {
+            const nome = String(t.name);
+            const { rows } = await db.execute({ sql: `SELECT COUNT(*) AS total FROM "${nome}"` });
+            contagem[nome] = Number(rows[0]?.total ?? 0);
+        }
+        return res.json({ ok: true, tabelas: Object.keys(contagem), contagem });
+    } catch (erro: any) {
+        return res.status(503).json({ ok: false, erro: erro?.message || "Falha ao consultar banco" });
+    }
 });
 
 // Cadastro com 409 APENAS para conflito real de UNIQUE
