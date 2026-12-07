@@ -8,7 +8,7 @@
 
 - **Linguagem:** Dart
 - **Framework:** Flutter
-- **Ambiente:** VS Code / Android Studio
+- **Ambiente:** VSCode / Android Studio
 - **Paradigma:** Orientado a Widgets
 
 ## 📘 Conteúdos Praticados
