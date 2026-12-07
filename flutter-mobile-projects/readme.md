@@ -1,7 +1,5 @@
 # 📱 Flutter: Aplicações Mobile
 
-`STATUS` **EM DESENVOLVIMENTO**
-
 > Repositório dedicado ao desenvolvimento de aplicações mobile com Flutter, incluindo apps completos e exercícios de fixação, desenvolvidos durante a graduação de ADS.
 
 ---
